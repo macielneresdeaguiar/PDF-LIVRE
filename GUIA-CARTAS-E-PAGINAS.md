@@ -96,3 +96,7 @@ Você pode excluir uma ou várias páginas, mas deve manter pelo menos uma. O ar
 ## Publicar
 
 Siga `COMO-PUBLICAR.md`. É necessário enviar o conteúdo completo do ZIP, incluindo as pastas `assets/` e `vendor/`, ao repositório usado pelo Render.
+
+## Converter o conteúdo do PDF em Markdown
+
+Abra o novo módulo **Markdown**. Ele aceita um PDF por vez, reconhece texto e oferece OCR local para páginas escaneadas, editor, prévia e download `.md`. O PDF original não é alterado; as páginas continuam na ordem em que o arquivo foi salvo. Veja o passo a passo e as limitações em **GUIA-MARKDOWN.md**.

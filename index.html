@@ -166,8 +166,8 @@ footer{border-top:1px solid var(--border);padding:26px 24px;text-align:center;co
 footer b{color:var(--green)}
 @media(max-width:640px){ nav{display:none} .badge-free{display:none} .pgrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))} .pcard .pv{height:120px} }
 </style>
-<link rel="stylesheet" href="assets/signatures.css">
-<link rel="stylesheet" href="assets/tools.css">
+<link rel="stylesheet" href="assets/signatures.css?v=pdf-markdown-1">
+<link rel="stylesheet" href="assets/tools.css?v=pdf-markdown-1">
 </head>
 <body>
 
@@ -180,6 +180,7 @@ footer b{color:var(--green)}
       <button id="nav-compress" onclick="go('compress')">Comprimir</button>
       <button id="nav-sign" onclick="go('sign')">Assinar</button>
       <button id="nav-letter" onclick="go('letter')">Carta</button>
+      <button id="nav-markdown" onclick="go('markdown')">Markdown</button>
       <button id="nav-number" onclick="go('number')">Numerar</button>
       <button id="nav-delete" onclick="go('delete')">Excluir</button>
       <button id="nav-fix" onclick="go('fix')">Corrigir</button>
@@ -192,7 +193,7 @@ footer b{color:var(--green)}
 <section class="view active" id="view-home">
   <div class="hero">
     <h1>Todas as ferramentas PDF.<br><span>Sem limites. Sem cadastro. Sem espera.</span></h1>
-    <p>Junte, organize, assine, numere, exclua páginas e crie suas cartas. Todas as ferramentas PDF em um só lugar. Tudo é processado <b>no seu navegador</b> — seus arquivos nunca saem do seu computador.</p>
+    <p>Junte, organize, assine, numere, converta para Markdown e crie suas cartas. Todas as ferramentas PDF em um só lugar. Tudo é processado <b>no seu navegador</b> — seus arquivos nunca saem do seu computador.</p>
     <div class="pills">
       <div class="pill"><b>∞</b> arquivos ilimitados</div>
       <div class="pill"><b>∞</b> tamanho ilimitado</div>
@@ -222,6 +223,7 @@ footer b{color:var(--green)}
       <p>Assine vários PDFs de uma vez e baixe tudo junto. Use várias pessoas e reutilize até 10 assinaturas salvas.</p>
     </div>
     <div class="tcard" onclick="go('letter')"><div class="ico letter">📝</div><h3>Carta de Explicação</h3><p>Use seus modelos, descreva a nova situação e gere uma carta pronta para revisar e assinar.</p></div>
+    <div class="tcard" onclick="go('markdown')"><div class="ico markdown">📑</div><h3>PDF para Markdown</h3><p>Extraia texto, reconheça títulos, listas e tabelas simples. Use OCR em escaneados, revise e baixe um arquivo .md.</p></div>
     <div class="tcard" onclick="go('number')"><div class="ico number">🔢</div><h3>Numerar páginas</h3><p>Coloque números visíveis de 1 até a última página. Escolha a posição, confira a prévia e baixe o PDF numerado.</p></div>
     <div class="tcard" onclick="go('delete')"><div class="ico delete">🗑️</div><h3>Excluir páginas</h3><p>Remova uma ou várias páginas, selecionando miniaturas ou informando números e intervalos.</p></div>
     <div class="tcard" onclick="go('fix')">
@@ -433,6 +435,28 @@ footer b{color:var(--green)}
   </div>
 </section>
 
+<!-- ============ PDF PARA MARKDOWN ============ -->
+<section class="view" id="view-markdown">
+  <div class="tool-head"><h2>📑 PDF para Markdown</h2><p>Converta o texto de todas as páginas para um arquivo <b>.md</b>. Confira a prévia, ajuste o texto e baixe — sem enviar seu PDF para servidores.</p></div>
+  <div class="drop" id="md-drop"><div class="big">📥</div><h3>Abra o PDF que deseja converter</h3><p>Selecione um arquivo, solte em qualquer lugar da página ou cole com Ctrl+V</p><button class="btn btn-pick">Selecionar PDF</button></div>
+  <div class="workspace" id="md-ws">
+    <div class="sign-doc-info"><span class="file-icon">📄</span><div class="sign-doc-meta"><strong id="md-file-name"></strong><span id="md-file-meta"></span></div><button class="btn ghost sm" id="md-reset" onclick="mdReset()">Trocar PDF</button></div>
+    <div class="tool-panel md-settings" id="md-settings">
+      <div class="md-fields"><label class="field">Como ler o PDF<select id="md-mode" onchange="mdOptionsChanged()"><option value="auto">Automático · texto e OCR quando necessário</option><option value="text">Somente texto selecionável · mais rápido</option><option value="ocr">Forçar OCR · PDF escaneado ou texto ilegível</option></select></label><label class="field">Idioma do OCR<select id="md-language" onchange="mdOptionsChanged()"><option value="por+eng">Português e inglês</option><option value="por">Português</option><option value="eng">Inglês</option></select></label><label class="field">Ordem de leitura<select id="md-layout" onchange="mdOptionsChanged()"><option value="auto">Detectar automaticamente</option><option value="single">Uma coluna</option><option value="two">Duas colunas · esquerda, depois direita</option></select></label></div>
+      <div class="md-format-options"><label class="form-check"><input id="md-headings" type="checkbox" checked onchange="mdOptionsChanged()">Identificar títulos pelo tamanho da fonte</label><label class="form-check"><input id="md-lists" type="checkbox" checked onchange="mdOptionsChanged()">Reconhecer listas</label><label class="form-check"><input id="md-tables" type="checkbox" checked onchange="mdOptionsChanged()">Tentar reconhecer tabelas simples</label><label class="form-check"><input id="md-separators" type="checkbox" checked onchange="mdOptionsChanged()">Identificar e separar as páginas</label></div>
+      <p class="form-note md-local-note">🔒 O OCR usa os idiomas já incluídos no projeto e roda no seu dispositivo. Documentos grandes ou escaneados podem levar mais tempo. A extração de texto costuma ser mais rápida e fiel quando o PDF permite selecionar o texto.</p>
+      <div class="md-convert-bar"><button class="btn" id="md-convert" onclick="mdConvert()" disabled>Converter para Markdown</button><button class="btn ghost sm" id="md-cancel" onclick="mdCancel()" hidden>Cancelar conversão</button><progress id="md-progress" max="1" value="0" aria-label="Progresso da conversão"></progress></div>
+      <p id="md-status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="md-results" hidden>
+      <div class="md-result-toolbar"><strong id="md-stats"></strong><button class="btn ghost sm" id="md-copy" onclick="mdCopy()" disabled>Copiar Markdown</button><button class="btn green sm" id="md-download" onclick="mdDownload()" disabled>Baixar .md ↓</button></div>
+      <p class="form-note" id="md-edit-note"></p>
+      <div class="md-edit-layout"><div class="tool-panel md-editor-panel"><h3><label for="md-source">Markdown editável</label></h3><textarea id="md-source" spellcheck="false" aria-describedby="md-edit-note" placeholder="O Markdown extraído aparecerá aqui…"></textarea></div><div class="tool-panel md-preview-panel"><h3>Prévia formatada</h3><div class="md-preview" id="md-preview" aria-label="Prévia do Markdown"></div><p class="form-note" id="md-preview-note"></p></div></div>
+    </div>
+    <p class="sign-notice">ℹ️ A estrutura é reconhecida por regras, sem IA externa. Tabelas complexas, múltiplas colunas, fontes incomuns e OCR podem precisar de revisão. Imagens, assinaturas, gráficos e o layout visual do PDF não são exportados como arquivos de imagem. O PDF original não é alterado.</p>
+  </div>
+</section>
+
 <!-- ============ NUMERAR PÁGINAS ============ -->
 <section class="view" id="view-number">
   <div class="tool-head"><h2>🔢 Numerar páginas do PDF</h2><p>Insira números visíveis em todas as páginas, na sequência <b>1, 2, 3…</b> até a última. O conteúdo original é mantido e o download será um novo PDF.</p></div>
@@ -587,7 +611,7 @@ footer b{color:var(--green)}
   </div>
 </div>
 
-<footer>PDF Livre — processamento 100% local no seu navegador. <b>Nenhum arquivo é enviado a servidores.</b> Sem limites, sem cadastro, sem custo.</footer>
+<footer>PDF Livre — processamento 100% local no seu navegador. <b>Nenhum arquivo é enviado a servidores.</b> Sem limites, sem cadastro, sem custo. <span class="site-version">Versão com PDF → Markdown</span></footer>
 
 <div id="dropveil"><div class="in">📥 Solte os PDFs aqui</div></div>
 <div id="overlay"><div class="obox">
@@ -636,10 +660,10 @@ function fmtSize(b){
   return (b/1048576).toFixed(2)+' MB';
 }
 let lastDlUrl = null;
-function download(bytes, name){
+function download(bytes, name, mime='application/pdf'){
   // garante um ArrayBuffer "limpo" para o Blob (evita PDFs corrompidos por views/offsets)
   const buf = bytes instanceof Uint8Array ? bytes.slice().buffer : bytes;
-  const blob = new Blob([buf], {type:'application/pdf'});
+  const blob = new Blob([buf], {type:mime});
   if(lastDlUrl) URL.revokeObjectURL(lastDlUrl);
   lastDlUrl = URL.createObjectURL(blob);
   // tentativa de download automático
@@ -694,6 +718,7 @@ function routeFiles(fs){
   else if(v==='organize') orgLoadFiles(fs);
   else if(v==='compress') compLoad(fs[0]);
   else if(v==='sign') signLoadFiles(fs);
+  else if(v==='markdown'){ if(fs.length>1) toast('PDF para Markdown aceita um PDF por vez; abri o primeiro arquivo.'); mdLoad(fs[0]); }
   else if(v==='number'){ if(fs.length>1) toast('Numerar páginas aceita um PDF por vez; abri o primeiro arquivo.'); numberLoad(fs[0]); }
   else if(v==='delete'){ if(fs.length>1) toast('Excluir páginas aceita um PDF por vez; abri o primeiro arquivo.'); deleteLoad(fs[0]); }
   else if(v==='fix') fixLoad(fs[0]);
@@ -1523,9 +1548,11 @@ async function doFix(){
   }finally{ overlay(false); setFixStatus(''); }
 }
 </script>
-<script src="assets/signatures.js"></script>
-<script src="assets/letters.js"></script>
-<script src="assets/delete-pages.js"></script>
-<script src="assets/number-pages.js"></script>
+<script src="assets/signatures.js?v=pdf-markdown-1"></script>
+<script src="assets/letters.js?v=pdf-markdown-1"></script>
+<script src="assets/delete-pages.js?v=pdf-markdown-1"></script>
+<script src="assets/number-pages.js?v=pdf-markdown-1"></script>
+<script src="vendor/markdown-it.min.js"></script>
+<script src="assets/pdf-to-markdown.js?v=pdf-markdown-1"></script>
 </body>
 </html>
